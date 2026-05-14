@@ -1,0 +1,126 @@
+<section class="reports-page">
+  <header class="page-header">
+    <div>
+      <span class="badge">REPORTS</span>
+      <h2>Training Reports & History</h2>
+      <p>View all HeartMRI-FL training sessions, performance metrics, and historical results.</p>
+    </div>
+    <div class="page-header-actions">
+      <button class="clear-history-button" type="button" (click)="clearHistory()" [disabled]="trainingSessions.length === 0">
+        Clear History
+      </button>
+    </div>
+  </header>
+
+  <div class="reports-content">
+    <div class="sessions-list" *ngIf="trainingSessions.length > 0">
+      <h3>Training Sessions ({{ trainingSessions.length }})</h3>
+      <div class="sessions-grid">
+        <article class="session-card" *ngFor="let session of trainingSessions" (click)="selectSession(session)">
+          <div class="session-header">
+            <div class="session-meta">
+              <span class="session-id">{{ session.id }}</span>
+              <time class="session-date">{{ formatDate(session.completed_at) }}</time>
+            </div>
+            <div class="session-duration">{{ formatDuration(session.duration_seconds) }}</div>
+          </div>
+
+          <div class="session-summary">
+            <div class="summary-item">
+              <span>Rounds</span>
+              <strong>{{ session.results.rounds_completed }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Final Loss</span>
+              <strong>{{ session.results.final_loss | number:'1.4-4' }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Metrics</span>
+              <strong>{{ getMetricKeys(session).length }}</strong>
+            </div>
+          </div>
+
+          <div class="session-command">
+            <code>{{ session.command }}</code>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="trainingSessions.length === 0">
+      <div class="empty-content">
+        <h3>No Training Sessions Yet</h3>
+        <p>Training sessions will appear here after you run training from the Models page.</p>
+        <a routerLink="/models" class="start-training-link">Go to Models →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Details Modal -->
+  <div class="session-modal-backdrop" *ngIf="showSessionDetails" (click)="closeSessionDetails()"></div>
+  <section class="session-modal" *ngIf="showSessionDetails && selectedSession" role="dialog" aria-modal="true">
+    <header class="modal-header">
+      <h3>Training Session Details</h3>
+      <button type="button" class="modal-close" (click)="closeSessionDetails()">×</button>
+    </header>
+
+    <div class="modal-body" *ngIf="selectedSession">
+      <div class="session-overview">
+        <div class="overview-grid">
+          <div class="overview-item">
+            <span class="label">Session ID</span>
+            <span class="value">{{ selectedSession.id }}</span>
+          </div>
+          <div class="overview-item">
+            <span class="label">Started</span>
+            <span class="value">{{ formatDate(selectedSession.started_at) }}</span>
+          </div>
+          <div class="overview-item">
+            <span class="label">Completed</span>
+            <span class="value">{{ formatDate(selectedSession.completed_at) }}</span>
+          </div>
+          <div class="overview-item">
+            <span class="label">Duration</span>
+            <span class="value">{{ formatDuration(selectedSession.duration_seconds) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-command-section">
+        <h4>Training Command</h4>
+        <code class="full-command">{{ selectedSession.command }}</code>
+      </div>
+
+      <div class="session-results">
+        <h4>Training Results</h4>
+        <div class="results-summary">
+          <div class="result-item">
+            <span class="result-label">Rounds Completed</span>
+            <span class="result-value">{{ selectedSession.results.rounds_completed }}</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Final Loss</span>
+            <span class="result-value">{{ selectedSession.results.final_loss | number:'1.4-4' }}</span>
+          </div>
+        </div>
+
+        <div class="metrics-section" *ngIf="getMetricKeys(selectedSession).length > 0">
+          <h5>Performance Metrics</h5>
+          <div class="metrics-grid">
+            <div *ngFor="let metric of getMetricKeys(selectedSession)" class="metric-card">
+              <h6>{{ metric | titlecase }}</h6>
+              <div class="metric-value">{{ selectedSession.results.metrics[metric].final_value | number:'1.4-4' }}</div>
+              <div class="metric-chart">
+                <canvas #chartCanvas [id]="'report-chart-' + selectedSession.id + '-' + metric" width="200" height="100"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="modal-close-action" (click)="closeSessionDetails()">Close</button>
+    </footer>
+  </section>
+</section>

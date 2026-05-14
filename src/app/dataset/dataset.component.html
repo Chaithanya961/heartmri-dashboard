@@ -1,0 +1,336 @@
+<div class="dataset-container">
+  <!-- Header Section -->
+  <div class="header-section">
+    <h1 class="page-title">
+      <span class="icon">📊</span> Cardiac MRI Dataset
+    </h1>
+    <p class="header-subtitle">Comprehensive cardiac MRI imaging dataset with multi-hospital data and augmentation techniques</p>
+  </div>
+
+  <!-- Quick Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="color: #3498db;">🏥</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ datasetMetrics.hospitals.length }}</div>
+        <div class="stat-label">Hospitals</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color: #e74c3c;">📷</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ getTotalImages() }}</div>
+        <div class="stat-label">Total Images</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color: #2ecc71;">✨</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ datasetMetrics.augmentationTypes.length }}</div>
+        <div class="stat-label">Augmentation Types</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color: #f39c12;">⚙️</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ getAugmentationPercentage() | number:'1.0-0' }}%</div>
+        <div class="stat-label">Augmented Data</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dataset Overview Section -->
+  <div class="section">
+    <h2 class="section-title">📈 Dataset Overview</h2>
+    <div class="overview-grid">
+      <div class="overview-card">
+        <h3>Original Dataset</h3>
+        <div class="overview-content">
+          <div class="metric">
+            <span class="metric-label">Non-Augmented Images:</span>
+            <span class="metric-value">{{ datasetBreakdown.nonAugmented }}</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" [style.width]="getNonAugmentationPercentageStyle()"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <h3>Augmented Dataset</h3>
+        <div class="overview-content">
+          <div class="metric">
+            <span class="metric-label">Augmented Images:</span>
+            <span class="metric-value">{{ datasetBreakdown.augmented }}</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar augmented" [style.width]="getAugmentationPercentageStyle()"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <h3>Train/Test Split</h3>
+        <div class="overview-content">
+          <div class="metric">
+            <span class="metric-label">Training: {{ datasetBreakdown.training }} | Testing: {{ datasetBreakdown.testing }}</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar test" [style.width]="getTestingPercentageStyle()"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <h3>Frame Types</h3>
+        <div class="frame-list">
+          <div *ngFor="let frame of datasetMetrics.frameTypes" class="frame-item">
+            <span class="frame-icon">♥️</span>
+            <span class="frame-name">{{ frame }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Augmentation Showcase Section -->
+  <div class="section">
+    <h2 class="section-title">✨ Data Augmentation Techniques</h2>
+    <p class="section-description">Our dataset includes multiple augmentation techniques to enhance model robustness:</p>
+    
+    <div class="augmentation-selector">
+      <button *ngFor="let aug of augmentationShowcase" 
+              class="aug-button"
+              [class.active]="selectedAugmentation === aug.name"
+              (click)="selectAugmentation(aug.name)">
+        {{ aug.name }}
+      </button>
+    </div>
+
+    <div class="augmentation-showcase">
+      <div class="comparison-grid">
+        <div class="comparison-card">
+          <div class="comparison-label">Original</div>
+          <div class="comparison-image">
+            <img [src]="getOriginalSampleImageUrl()" alt="Original MRI sample" />
+          </div>
+        </div>
+        <div class="comparison-card augmented">
+          <div class="comparison-label">Augmented</div>
+          <div class="comparison-image">
+            <img [src]="getAugmentationSampleImageUrl()" [alt]="selectedAugmentation + ' MRI sample'" />
+          </div>
+        </div>
+      </div>
+      <p class="showcase-description">
+        {{ getSelectedAugmentationDescription() }}
+      </p>
+    </div>
+
+    <!-- <div class="related-images-grid" *ngIf="getAugmentationRelatedImages().length > 0">
+      <h3 class="related-title">Related dataset photos</h3>
+      <div class="related-images-wrapper">
+        <div *ngFor="let image of getAugmentationRelatedImages()" class="related-item">
+          <img [src]="image.url" [alt]="image.name" />
+          <div class="related-caption">
+            <strong>{{ image.name }}</strong>
+            <p>{{ image.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div> -->
+
+    <div class="augmentation-list">
+      <div *ngFor="let type of datasetMetrics.augmentationTypes" class="augmentation-item">
+        <span class="aug-icon">🔄</span>
+        <span class="aug-name">{{ type }}</span>
+        <span class="aug-badge">Enabled</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dataset Structure Section -->
+  <div class="section">
+    <h2 class="section-title">📁 Dataset Structure</h2>
+    <div class="structure-grid">
+      <div class="structure-card">
+        <h3 class="structure-title">📂 Non-Augmented</h3>
+        <ul class="structure-list">
+          <li><strong>Image:</strong> Original MRI images</li>
+          <li><strong>Mask:</strong> Segmentation masks</li>
+          <li><strong>Phases:</strong> ED, ES</li>
+          <li><strong>Split:</strong> Training, Testing</li>
+        </ul>
+      </div>
+
+      <div class="structure-card">
+        <h3 class="structure-title">🔀 Augmented</h3>
+        <ul class="structure-list">
+          <li><strong>Horizontal Flip:</strong> Mirror images horizontally</li>
+          <li><strong>Vertical Flip:</strong> Mirror images vertically</li>
+          <li><strong>Rotation:</strong> 15° and 30° rotations</li>
+          <li><strong>Shearing:</strong> 15° and 30° shears</li>
+        </ul>
+      </div>
+
+      <div class="structure-card">
+        <h3 class="structure-title">🏥 Multi-Hospital Data</h3>
+        <ul class="structure-list">
+          <li *ngFor="let hospital of datasetMetrics.hospitals" class="hospital-item">
+            <strong>{{ hospital }}:</strong> {{ getHospitalSamples(hospital) }} samples
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Gallery Section -->
+  <div class="section">
+    <h2 class="section-title">🖼️ Image Gallery</h2>
+    <p class="section-description">Sample images from the cardiac MRI dataset:</p>
+    
+    <div class="gallery-container">
+      <ng-container *ngIf="galleryImages?.length && !isLoadingImages; else loadingGallery">
+        <div *ngFor="let image of galleryImages" class="gallery-item">
+          <div class="gallery-image-placeholder">
+            <img [src]="image.url" [alt]="image.name" />
+          </div>
+          <h4>{{ image.name }}</h4>
+          <p class="gallery-description">{{ image.description || ('Sample MRI image from ' + image.type) }}</p>
+        </div>
+      </ng-container>
+      <ng-template #loadingGallery>
+        <div class="gallery-empty">
+          <p>Loading dataset images from the HeartMRI-FL API...</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Cool Visualization Ideas Section -->
+  <div class="section">
+    <h2 class="section-title">🎨 Dataset Insights</h2>
+    
+    <div class="insights-grid">
+      <div class="insight-card">
+        <div class="insight-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+          <span class="insight-icon">📊</span>
+          <h3>Distribution Analysis</h3>
+        </div>
+        <div class="insight-content">
+          <p>Data is evenly distributed across hospitals with balanced ED/ES frame representation for robust model training.</p>
+          <ul>
+            <li>✓ Balanced multi-hospital data</li>
+            <li>✓ Equal ED/ES frame distribution</li>
+            <li>✓ Stratified train/test split</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <span class="insight-icon">🔄</span>
+          <h3>Augmentation Impact</h3>
+        </div>
+        <div class="insight-content">
+          <p>{{ getAugmentationPercentage() | number:'1.1-1' }}% of total dataset is augmented, significantly improving model generalization.</p>
+          <ul>
+            <li>✓ 7x dataset expansion</li>
+            <li>✓ Multiple transformation types</li>
+            <li>✓ Enhanced robustness</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+          <span class="insight-icon">♥️</span>
+          <h3>Cardiac Phase Coverage</h3>
+        </div>
+        <div class="insight-content">
+          <p>Complete cardiac cycle representation with both diastole and systole phases for accurate ventricular analysis.</p>
+          <ul>
+            <li>✓ ED phase: Relaxation state</li>
+            <li>✓ ES phase: Contraction state</li>
+            <li>✓ Comprehensive coverage</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-header" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+          <span class="insight-icon">🎯</span>
+          <h3>Quality Assurance</h3>
+        </div>
+        <div class="insight-content">
+          <p>All images include high-quality segmentation masks with consistent annotation standards across all hospitals.</p>
+          <ul>
+            <li>✓ Expert-reviewed masks</li>
+            <li>✓ Consistent labeling</li>
+            <li>✓ Quality validation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download Section -->
+  <div class="section download-section">
+    <h2 class="section-title">⬇️ Download & Access</h2>
+    <div class="download-card">
+      <div class="download-content">
+        <h3>Get the Dataset</h3>
+        <p>Access the complete Cardiac MRI dataset with all augmentations and segmentation masks</p>
+        <div class="dataset-specs">
+          <div class="spec">
+            <span class="spec-icon">📦</span>
+            <span class="spec-text">Total Size: ~2.4 GB</span>
+          </div>
+          <div class="spec">
+            <span class="spec-icon">🖼️</span>
+            <span class="spec-text">Total Images: {{ datasetBreakdown.nonAugmented + datasetBreakdown.augmented }}</span>
+          </div>
+          <div class="spec">
+            <span class="spec-icon">📄</span>
+            <span class="spec-text">Format: NIfTI (.nii.gz)</span>
+          </div>
+        </div>
+      </div>
+      <button class="download-btn" (click)="downloadDataset()">
+        <span class="download-icon">⬇️</span> Download Dataset
+      </button>
+    </div>
+  </div>
+
+  <!-- Technical Details Section -->
+  <div class="section">
+    <h2 class="section-title">🔬 Technical Specifications</h2>
+    <div class="specs-table">
+      <div class="spec-row">
+        <div class="spec-label">Image Modality:</div>
+        <div class="spec-value">Cardiac MRI</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">Image Dimensions:</div>
+        <div class="spec-value">Variable (typically 512 × 512 × N slices)</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">Data Format:</div>
+        <div class="spec-value">NIfTI (.nii.gz)</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">Segmentation Method:</div>
+        <div class="spec-value">Manual expert annotation</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">Total Samples:</div>
+        <div class="spec-value">{{ datasetBreakdown.nonAugmented + datasetBreakdown.augmented }} images</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">Multi-Hospital Sources:</div>
+        <div class="spec-value">3 different hospitals</div>
+      </div>
+    </div>
+  </div>
+
+</div>

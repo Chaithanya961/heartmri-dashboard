@@ -1,0 +1,32 @@
+<section class="summary-row" role="region" aria-label="Key metrics">
+  <article class="metric-card primary">
+    <h3>📊 Dataset Coverage</h3>
+    <p>4 hospitals · 12,400 scans · 6 segmentation classes</p>
+  </article>
+  <article class="metric-card">
+    <h3>🎯 Model Accuracy</h3>
+    <p>Dice score 0.87 · Precision 91% · Recall 89%</p>
+  </article>
+  <article class="metric-card">
+    <h3>⚡ Operational Health</h3>
+    <p>97% uptime · 1 active pipeline · 0 alerts</p>
+  </article>
+</section>
+
+<section class="dashboard-grid" role="region" aria-label="Dashboard panels">
+  <article class="hero-card">
+    <div class="hero-header">
+      <span class="badge">OVERVIEW</span>
+      <h2>Enterprise MRI Insights</h2>
+    </div>
+    <p>Streamline clinical review with executive-grade reporting, segmentation validation, and real-time model performance tracking. Our platform provides comprehensive analytics for cardiac MRI workflows.</p>
+  </article>
+
+  <article class="dashboard-card" *ngFor="let tile of tiles" role="article">
+    <h3>{{ tile.title }}</h3>
+    <p>{{ tile.description }}</p>
+    <div class="card-footer">
+      <small>Learn more →</small>
+    </div>
+  </article>
+</section>

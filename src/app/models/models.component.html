@@ -1,0 +1,120 @@
+<section class="models-page">
+  <header class="page-header">
+    <div>
+      <span class="badge">MODELS</span>
+      <h2>HeartMRI-FL Model Overview</h2>
+      <p>Review model type, name, working accuracy, status, and performance metrics derived from the HeartMRI-FL pipeline.</p>
+    </div>
+    <div class="page-header-actions">
+      <button class="run-training-button" type="button" (click)="runTraining()" [disabled]="trainingInProgress">
+        {{ trainingInProgress ? 'Starting...' : 'Run Training' }}
+      </button>
+      <p *ngIf="!trainingStatus && trainingMessage" class="training-message">{{ trainingMessage }}</p>
+    </div>
+
+    <div class="training-dialog-backdrop" *ngIf="showTrainingDialog" (click)="showTrainingDialog = false"></div>
+    <section class="training-dialog" *ngIf="showTrainingDialog" role="dialog" aria-modal="true">
+      <header class="dialog-header">
+        <h3>Training Status</h3>
+        <button type="button" class="dialog-close" (click)="showTrainingDialog = false" [disabled]="trainingInProgress">×</button>
+      </header>
+
+      <div class="dialog-body">
+        <p class="dialog-message">{{ trainingMessage || (trainingStatus?.message ?? 'Waiting for status...') }}</p>
+
+        <div class="progress-wrapper">
+          <div class="progress-label">
+            <span>Progress</span>
+            <strong>{{ trainingProgress }}%</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="trainingProgress"></div>
+          </div>
+        </div>
+
+        <ul class="training-meta">
+          <li *ngIf="trainingStatus?.started_at"><strong>Started</strong>: {{ trainingStatus?.started_at }}</li>
+          <li *ngIf="trainingStatus?.completed_at"><strong>Completed</strong>: {{ trainingStatus?.completed_at }}</li>
+          <li *ngIf="trainingStatus?.command"><strong>Command</strong>: <code>{{ trainingStatus?.command }}</code></li>
+        </ul>
+
+        <div *ngIf="trainingStatus?.results" class="training-results">
+          <h4>Training Results</h4>
+          <div class="results-summary">
+            <div class="result-item">
+              <span class="result-label">Rounds Completed</span>
+              <span class="result-value">{{ trainingStatus.results.rounds_completed }}</span>
+            </div>
+            <div class="result-item" *ngIf="trainingStatus.results.final_loss">
+              <span class="result-label">Final Loss</span>
+              <span class="result-value">{{ trainingStatus.results.final_loss | number:'1.4-4' }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="trainingStatus.results.metrics" class="metrics-section">
+            <h5>Performance Metrics</h5>
+            <div class="metrics-grid">
+              <div *ngFor="let metric of getMetricKeys()" class="metric-card">
+                <h6>{{ metric | titlecase }}</h6>
+                <div class="metric-value">{{ trainingStatus.results.metrics[metric].final_value | number:'1.4-4' }}</div>
+                <div class="metric-chart">
+                  <canvas #chartCanvas [id]="'chart-' + metric" width="200" height="100"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" class="dialog-close-action" (click)="showTrainingDialog = false" [disabled]="trainingInProgress">
+          Close
+        </button>
+      </footer>
+    </section>
+  </header>
+
+  <div class="models-grid">
+    <article class="model-card" *ngFor="let model of models">
+      <div class="model-card-header">
+        <span class="type-chip">{{ model.type }}</span>
+        <h3>{{ model.name }}</h3>
+        <p class="model-status">Status: <strong>{{ model.status }}</strong></p>
+      </div>
+
+      <p class="model-description">{{ model.description }}</p>
+
+      <section class="model-metrics">
+        <div class="metric-block">
+          <span>Working Accuracy</span>
+          <strong>{{ model.accuracy }}</strong>
+        </div>
+        <div class="metric-block">
+          <span>Dice Score</span>
+          <strong>{{ model.diceScore }}</strong>
+        </div>
+        <div class="metric-block">
+          <span>Precision</span>
+          <strong>{{ model.precision }}</strong>
+        </div>
+        <div class="metric-block">
+          <span>Recall</span>
+          <strong>{{ model.recall }}</strong>
+        </div>
+      </section>
+
+      <div class="model-details">
+        <h4>Model details</h4>
+        <ul>
+          <li *ngFor="let detail of model.details">
+            <strong>{{ detail.label }}:</strong> {{ detail.value }}
+          </li>
+        </ul>
+      </div>
+
+      <footer class="model-footer">
+        <small>Last trained: {{ model.lastTrained }}</small>
+      </footer>
+    </article>
+  </div>
+</section>
