@@ -25,10 +25,10 @@ interface ImageData {
 })
 export class DatasetComponent implements OnInit {
   datasetMetrics: DatasetMetrics = {
-    totalSamples: 1200,
-    totalAugmentedSamples: 8400,
-    augmentationTypes: ['Horizontal Flip', 'Vertical Flip', 'Rotate 15°', 'Rotate 30°', 'Shear 15°', 'Shear 30°'],
-    hospitals: ['Hospital 0', 'Hospital 1', 'Hospital 2'],
+    totalSamples: 0,
+    totalAugmentedSamples: 0,
+    augmentationTypes: [],
+    hospitals: [],
     phases: ['Training', 'Testing'],
     frameTypes: ['ED (End-Diastolic)', 'ES (End-Systolic)']
   };
@@ -62,15 +62,11 @@ export class DatasetComponent implements OnInit {
     testing: number;
     hospitals: Record<string, number>;
   } = {
-    nonAugmented: 1200,
-    augmented: 8400,
-    training: 1000,
-    testing: 200,
-    hospitals: {
-      'Hospital 0': 400,
-      'Hospital 1': 400,
-      'Hospital 2': 400
-    }
+    nonAugmented: 0,
+    augmented: 0,
+    training: 0,
+    testing: 0,
+    hospitals: {}
   };
 
   selectedAugmentation: string = 'Original';
@@ -113,14 +109,14 @@ export class DatasetComponent implements OnInit {
         this.datasetMetrics.hospitals = stats.hospitals;
         this.datasetMetrics.totalSamples = stats.total_images;
         this.datasetMetrics.totalAugmentedSamples = stats.augmented_images;
+        this.datasetMetrics.augmentationTypes = Object.entries(stats.augmentation_breakdown)
+          .filter(([, count]) => count > 0)
+          .map(([name]) => this.humanizeAugmentationKey(name));
+
         this.datasetBreakdown.nonAugmented = Math.max(stats.total_images - stats.augmented_images, 0);
         this.datasetBreakdown.augmented = stats.augmented_images;
-
-        if (stats.training_count || stats.testing_count) {
-          this.datasetBreakdown.training = stats.training_count;
-          this.datasetBreakdown.testing = stats.testing_count;
-        }
-
+        this.datasetBreakdown.training = stats.training_count;
+        this.datasetBreakdown.testing = stats.testing_count;
         this.datasetBreakdown.hospitals = stats.hospital_counts;
       },
       error: (error) => {
@@ -143,7 +139,17 @@ export class DatasetComponent implements OnInit {
   }
 
   getAugmentationPercentage(): number {
-    return ((this.datasetBreakdown.augmented / (this.datasetBreakdown.augmented + this.datasetBreakdown.nonAugmented)) * 100);
+    const total = this.datasetBreakdown.augmented + this.datasetBreakdown.nonAugmented;
+    return total > 0 ? (this.datasetBreakdown.augmented / total) * 100 : 0;
+  }
+
+  humanizeAugmentationKey(key: string): string {
+    return key
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (match) => match.toUpperCase())
+      .replace('flipped', 'Flipped')
+      .replace('rotated', 'Rotated')
+      .replace('sheared', 'Sheared');
   }
 
   getTestingPercentage(): number {
@@ -215,6 +221,6 @@ export class DatasetComponent implements OnInit {
   }
 
   getTotalImages(): number {
-    return this.datasetBreakdown.nonAugmented + this.datasetBreakdown.augmented;
+    return this.datasetStats?.total_images ?? (this.datasetBreakdown.nonAugmented + this.datasetBreakdown.augmented);
   }
 }

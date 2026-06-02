@@ -208,9 +208,9 @@
   </div>
 
   <!-- Cool Visualization Ideas Section -->
-  <div class="section">
+  <!-- <div class="section" id="insights">
     <h2 class="section-title">🎨 Dataset Insights</h2>
-    
+    <p class="section-description">Enterprise-grade dataset intelligence: coverage, augmentation, quality, and training readiness.</p>
     <div class="insights-grid">
       <div class="insight-card">
         <div class="insight-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
@@ -272,10 +272,10 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 
   <!-- Download Section -->
-  <div class="section download-section">
+  <!-- <div class="section download-section">
     <h2 class="section-title">⬇️ Download & Access</h2>
     <div class="download-card">
       <div class="download-content">
@@ -284,11 +284,11 @@
         <div class="dataset-specs">
           <div class="spec">
             <span class="spec-icon">📦</span>
-            <span class="spec-text">Total Size: ~2.4 GB</span>
+            <span class="spec-text">Total Size: {{ datasetStats?.dataset_size_mb?.toFixed(1) ?? 'N/A' }} MB</span>
           </div>
           <div class="spec">
             <span class="spec-icon">🖼️</span>
-            <span class="spec-text">Total Images: {{ datasetBreakdown.nonAugmented + datasetBreakdown.augmented }}</span>
+            <span class="spec-text">Total Images: {{ getTotalImages() }}</span>
           </div>
           <div class="spec">
             <span class="spec-icon">📄</span>
@@ -300,10 +300,10 @@
         <span class="download-icon">⬇️</span> Download Dataset
       </button>
     </div>
-  </div>
+  </div> -->
 
   <!-- Technical Details Section -->
-  <div class="section">
+  <!-- <div class="section">
     <h2 class="section-title">🔬 Technical Specifications</h2>
     <div class="specs-table">
       <div class="spec-row">
@@ -328,9 +328,9 @@
       </div>
       <div class="spec-row">
         <div class="spec-label">Multi-Hospital Sources:</div>
-        <div class="spec-value">3 different hospitals</div>
+        <div class="spec-value">{{ datasetMetrics.hospitals.length }} different hospitals</div>
       </div>
     </div>
-  </div>
+  </div> -->
 
 </div>

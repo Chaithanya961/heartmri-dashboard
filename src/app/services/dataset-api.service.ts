@@ -30,6 +30,23 @@ export interface DatasetStats {
   dataset_size_mb: number;
 }
 
+export interface PredictionResult {
+  task: string;
+  prediction?: number;
+  label?: string;
+  reconstruction_error?: number;
+  threshold?: number;
+  model_path?: string;
+  image_id?: string;
+  message?: string;
+}
+
+export interface PredictionRequest {
+  image_path: string;
+  task: 'classifier' | 'autoencoder';
+  threshold?: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -68,5 +85,16 @@ export class DatasetApiService {
     return this.http.get<{ status: string; message: string; running: boolean; started_at?: string; completed_at?: string; progress?: number; command?: string; results?: any }>(
       `${this.baseUrl}/api/train-status`
     );
+  }
+
+  predictImage(request: PredictionRequest): Observable<PredictionResult> {
+    return this.http.post<PredictionResult>(`${this.baseUrl}/api/predict`, request);
+  }
+
+  predictImageFile(file: File, task: 'classifier' | 'autoencoder'): Observable<PredictionResult> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('task', task);
+    return this.http.post<PredictionResult>(`${this.baseUrl}/api/predict`, formData);
   }
 }

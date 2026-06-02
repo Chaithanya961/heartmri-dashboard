@@ -1,32 +1,96 @@
+<section class="hero-panel" role="region" aria-label="Dashboard overview">
+  <div class="hero-copy">
+    <span class="eyebrow">HeartMRI Intelligence</span>
+    <h1>Cardiac MRI analytics.</h1>
+    <p>Monitor dataset readiness, model performance, and inference health from one unified dashboard. Designed for clinical teams, research groups, and production ML operations.</p>
+    <!-- <div class="hero-actions">
+      <button class="primary-btn">View dataset insights</button>
+      <button class="secondary-btn">Open model overview</button>
+    </div> -->
+  </div>
+
+  <div class="hero-highlights">
+    <article class="highlight-card">
+      <span class="highlight-value">
+        <ng-container *ngIf="!isLoadingStats; else loadingValue">{{ totalImages }}</ng-container>
+      </span>
+      <span class="highlight-label">MRI scans available</span>
+    </article>
+    <article class="highlight-card">
+      <span class="highlight-value">
+        <ng-container *ngIf="!isLoadingStats; else loadingValue">{{ hospitalCount }}</ng-container>
+      </span>
+      <span class="highlight-label">Hospitals connected</span>
+    </article>
+    <article class="highlight-card">
+      <span class="highlight-value">
+        <ng-container *ngIf="!isLoadingStats; else loadingValue">{{ augmentationCoverage }}</ng-container>
+      </span>
+      <span class="highlight-label">Augmentation coverage</span>
+    </article>
+    <article class="highlight-card">
+      <span class="highlight-value">
+        <ng-container *ngIf="!isLoadingTrainingStatus; else loadingValue">{{ pipelineUptime }}</ng-container>
+      </span>
+      <span class="highlight-label">Pipeline uptime</span>
+    </article>
+  </div>
+  <ng-template #loadingValue>
+    <span class="highlight-loader">Loading…</span>
+  </ng-template>
+</section>
+
 <section class="summary-row" role="region" aria-label="Key metrics">
   <article class="metric-card primary">
     <h3>📊 Dataset Coverage</h3>
-    <p>4 hospitals · 12,400 scans · 6 segmentation classes</p>
+    <p>Multi-hospital images with a balanced training/testing split and rich augmentation support.</p>
   </article>
   <article class="metric-card">
     <h3>🎯 Model Accuracy</h3>
-    <p>Dice score 0.87 · Precision 91% · Recall 89%</p>
+    <p>Track validation results, training loss, and classifier outcomes for both autoencoder and classifier tasks.</p>
   </article>
   <article class="metric-card">
     <h3>⚡ Operational Health</h3>
-    <p>97% uptime · 1 active pipeline · 0 alerts</p>
+    <p>Monitor active jobs, training status, and inference throughput in a single place.</p>
   </article>
 </section>
 
+<!-- <section class="feature-strip" role="region" aria-label="Quick insights">
+  <article class="feature-highlight">
+    <span class="highlight-pill">Live</span>
+    <h4>Training pipeline status</h4>
+    <p>Upcoming training jobs and active workflows are visible immediately so you can act faster.</p>
+  </article>
+  <article class="feature-highlight">
+    <span class="highlight-pill">Insight</span>
+    <h4>Dataset health score</h4>
+    <p>See whether your dataset is ready for production training with a quick readiness assessment.</p>
+  </article>
+  <article class="feature-highlight">
+    <span class="highlight-pill">Action</span>
+    <h4>Predictive model readiness</h4>
+    <p>Keep important model metrics front and center for end-to-end evaluation and deployment confidence.</p>
+  </article>
+</section> -->
+
 <section class="dashboard-grid" role="region" aria-label="Dashboard panels">
-  <article class="hero-card">
+  <article class="hero-card feature-intro">
     <div class="hero-header">
-      <span class="badge">OVERVIEW</span>
-      <h2>Enterprise MRI Insights</h2>
+      <span class="badge">FEATURES</span>
+      <h2>Actionable intelligence for your MRI workflow</h2>
     </div>
-    <p>Streamline clinical review with executive-grade reporting, segmentation validation, and real-time model performance tracking. Our platform provides comprehensive analytics for cardiac MRI workflows.</p>
+    <p>Use this home page as your command center: review model health, compare dataset splits, and quickly navigate to the tools you need most.</p>
   </article>
 
   <article class="dashboard-card" *ngFor="let tile of tiles" role="article">
-    <h3>{{ tile.title }}</h3>
-    <p>{{ tile.description }}</p>
-    <div class="card-footer">
-      <small>Learn more →</small>
+    <div class="tile-topline">FEATURE</div>
+    <div class="tile-title">
+      <span class="tile-icon">★</span>
+      <h3>{{ tile.title }}</h3>
     </div>
+    <p>{{ tile.description }}</p>
+    <!-- <div class="card-footer">
+      <small>Explore</small>
+    </div> -->
   </article>
 </section>

@@ -1,0 +1,98 @@
+<div class="insights-page">
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="eyebrow">Insights</span>
+      <h1>Live Training & Prediction Metrics</h1>
+      <p>Numbers-first insights for federated training, dataset readiness, and the latest inference activity across the HeartMRI pipeline.</p>
+    </div>
+
+    <div class="hero-stats">
+      <article class="stat-card">
+        <div class="stat-meta">
+          <span>Training Progress</span>
+          <strong>{{ trainingProgress }}%</strong>
+        </div>
+        <div class="stat-body">
+          <div><span>Rounds</span><strong>{{ trainingRounds }}</strong></div>
+          <div><span>Final loss</span><strong>{{ trainingLoss }}</strong></div>
+          <div><span>Active task</span><strong>{{ activeTask }}</strong></div>
+        </div>
+      </article>
+
+      <article class="stat-card accent-card">
+        <div class="stat-meta">
+          <span>Dataset Coverage</span>
+          <strong>{{ totalImages }}</strong>
+        </div>
+        <div class="stat-body">
+          <div><span>Augmented</span><strong>{{ augmentedImages }} ({{ augmentationRatio }})</strong></div>
+          <div><span>Hospitals</span><strong>{{ hospitalCount }}</strong></div>
+          <div><span>Train/Test</span><strong>{{ trainingSplit }}/{{ testingSplit }}</strong></div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-meta">
+          <span>Prediction Activity</span>
+          <strong>{{ predictionCount }}</strong>
+        </div>
+        <div class="stat-body">
+          <div><span>Last task</span><strong>{{ lastPredictionTask }}</strong></div>
+          <div><span>Last output</span><strong>{{ lastPredictionValue }}</strong></div>
+          <div><span>Anomaly score</span><strong>{{ lastReconstructionError }}</strong></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section cards-section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Training Numbers</span>
+        <h2>Actual Model Training Metrics</h2>
+      </div>
+      <p>Live status and final values from the training API provide confidence in convergence and task-specific performance.</p>
+    </div>
+
+    <div class="insight-grid">
+      <article class="insight-panel">
+        <div class="insight-header">
+          <h3>Training Status</h3>
+          <span>{{ trainingStatus?.running ? 'Running' : 'Idle' }}</span>
+        </div>
+        <p>{{ trainingStatus?.message || 'No active training run detected.' }}</p>
+        <ul>
+          <li><strong>Progress:</strong> {{ trainingProgress }}%</li>
+          <li><strong>Rounds completed:</strong> {{ trainingRounds }}</li>
+          <li><strong>Training duration:</strong> {{ trainingDuration }}</li>
+        </ul>
+      </article>
+
+      <article class="insight-panel">
+        <div class="insight-header">
+          <h3>Dataset Readiness</h3>
+          <span>{{ hospitalCount }} Hospitals</span>
+        </div>
+        <p>Dataset composition and augmentation statistics that drive training quality and prediction stability.</p>
+        <ul>
+          <li><strong>Total images:</strong> {{ totalImages }}</li>
+          <li><strong>Augmented images:</strong> {{ augmentedImages }} ({{ augmentationRatio }})</li>
+          <li><strong>Dataset size:</strong> {{ datasetSize }}</li>
+        </ul>
+      </article>
+
+      <article class="insight-panel">
+        <div class="insight-header">
+          <h3>Prediction Usage</h3>
+          <span>{{ predictionCount }} Calls</span>
+        </div>
+        <p>Recent prediction activity captured in-browser to show the latest classification and anomaly scoring behavior.</p>
+        <ul>
+          <li><strong>Last task:</strong> {{ lastPredictionTask }}</li>
+          <li><strong>Last label:</strong> {{ lastPredictionLabel }}</li>
+          <li><strong>Last threshold:</strong> {{ lastThreshold }}</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</div>

@@ -12,7 +12,7 @@
       <p *ngIf="!trainingStatus && trainingMessage" class="training-message">{{ trainingMessage }}</p>
     </div>
 
-    <div class="training-dialog-backdrop" *ngIf="showTrainingDialog" (click)="showTrainingDialog = false"></div>
+    <div class="training-dialog-backdrop" *ngIf="showTrainingDialog || showPredictDialog" (click)="showTrainingDialog = false; closePredictDialog()"></div>
     <section class="training-dialog" *ngIf="showTrainingDialog" role="dialog" aria-modal="true">
       <header class="dialog-header">
         <h3>Training Status</h3>
@@ -72,6 +72,106 @@
         </button>
       </footer>
     </section>
+
+    <section class="prediction-dialog" *ngIf="showPredictDialog" role="dialog" aria-modal="true">
+      <header class="dialog-header">
+        <h3>Predict with {{ selectedPredictionModelName }}</h3>
+        <button type="button" class="dialog-close" (click)="closePredictDialog()" [disabled]="predicting">×</button>
+      </header>
+
+      <div class="dialog-body predict-dialog-body">
+        <p class="dialog-message">{{ predictionMessage || 'Select an image and run prediction.' }}</p>
+
+        <!-- Tab Selector -->
+        <div class="prediction-tabs">
+          <button type="button" class="tab-button" [class.active]="predictionTab === 'dataset'" (click)="predictionTab = 'dataset'" [disabled]="predicting">
+            Dataset Images
+          </button>
+          <!-- <button type="button" class="tab-button" [class.active]="predictionTab === 'upload'" (click)="predictionTab = 'upload'" [disabled]="predicting">
+            Upload Image
+          </button> -->
+        </div>
+
+        <!-- Dataset Images Tab -->
+        <div *ngIf="predictionTab === 'dataset'" class="tab-content">
+          <div class="predict-form-row">
+            <label for="predict-image-select">Choose image from dataset</label>
+            <select id="predict-image-select" class="image-select" [(ngModel)]="selectedPredictImageId" [disabled]="predicting">
+              <option *ngFor="let image of datasetImages" [value]="image.id">{{ image.name }} ({{ image.hospital }})</option>
+            </select>
+          </div>
+
+          <div *ngIf="getSelectedImageUrl()" class="image-preview">
+            <img [src]="getSelectedImageUrl()" alt="Selected MRI preview" />
+          </div>
+        </div>
+
+        <!-- Upload Image Tab -->
+        <div *ngIf="predictionTab === 'upload'" class="tab-content">
+          <div class="upload-zone" 
+               [class.dragging]="isDraggingOver"
+               (dragover)="onDragOver($event)"
+               (dragleave)="onDragLeave($event)"
+               (drop)="onDrop($event)">
+            <div class="upload-zone-content">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <p class="upload-title">Drag and drop your image here</p>
+              <p class="upload-subtitle">or click to browse</p>
+              <input type="file" id="file-input" class="file-input" (change)="onFileSelected($event)" accept=".dcm,.nii,.jpg,.jpeg,.png,.tiff" [disabled]="predicting" />
+            </div>
+          </div>
+
+          <div *ngIf="uploadedFilePreview" class="image-preview">
+            <img [src]="uploadedFilePreview" alt="Uploaded image preview" />
+            <p class="uploaded-filename">{{ uploadedFile?.name }}</p>
+          </div>
+        </div>
+
+        <!-- Task Selector (available in both tabs) -->
+        <div class="predict-form-row">
+          <label for="predict-task-select">Prediction Task</label>
+          <select id="predict-task-select" class="image-select" [(ngModel)]="selectedPredictTask" [disabled]="predicting">
+            <option value="autoencoder">Autoencoder (Anomaly Detection)</option>
+            <option value="classifier">Classifier (Binary)</option>
+          </select>
+        </div>
+
+        <!-- Prediction Actions -->
+        <div class="predict-actions">
+          <button type="button" class="predict-submit-button" (click)="runPrediction()" 
+                  [disabled]="predicting || (predictionTab === 'dataset' && !selectedPredictImageId) || (predictionTab === 'upload' && !uploadedFile)">
+            {{ predicting ? 'Predicting...' : 'Run Prediction' }}
+          </button>
+        </div>
+
+        <!-- Prediction Results -->
+        <div *ngIf="predictionResult" class="prediction-result">
+          <h4>Prediction Result</h4>
+          <div class="result-item" *ngIf="predictionResult.prediction !== undefined">
+            <strong>Predicted class:</strong> {{ predictionResult.prediction }}
+          </div>
+          <div class="result-item" *ngIf="predictionResult.label">
+            <strong>Label:</strong> {{ predictionResult.label }}
+          </div>
+          <div class="result-item" *ngIf="predictionResult.reconstruction_error !== undefined">
+            <strong>Reconstruction error:</strong> {{ predictionResult.reconstruction_error | number:'1.6-6' }}
+          </div>
+          <div class="result-item" *ngIf="predictionResult.threshold !== undefined">
+            <strong>Threshold:</strong> {{ predictionResult.threshold | number:'1.6-6' }}
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" class="dialog-close-action" (click)="closePredictDialog()" [disabled]="predicting">
+          Close
+        </button>
+      </footer>
+    </section>
   </header>
 
   <div class="models-grid">
@@ -113,6 +213,9 @@
       </div>
 
       <footer class="model-footer">
+        <button type="button" class="predict-button" (click)="openPredictDialog(model.type)" [disabled]="predicting">
+          {{ predicting && selectedPredictTask === model.type.toLowerCase() ? 'Preparing...' : 'Predict' }}
+        </button>
         <small>Last trained: {{ model.lastTrained }}</small>
       </footer>
     </article>

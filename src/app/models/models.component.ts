@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { DatasetApiService } from '../services/dataset-api.service';
+import { DatasetApiService, DatasetImage, PredictionResult } from '../services/dataset-api.service';
 import { TrainingHistoryService, TrainingSession } from '../services/training-history.service';
 
 interface ModelDetail {
@@ -55,6 +55,20 @@ export class ModelsComponent implements OnInit, OnDestroy {
   trainingProgress = 0;
   showTrainingDialog = false;
   statusPollTimer: number | null = null;
+
+  // Prediction state
+  datasetImages: DatasetImage[] = [];
+  showPredictDialog = false;
+  predicting = false;
+  predictionMessage = '';
+  predictionResult?: PredictionResult;
+  selectedPredictTask: 'autoencoder' | 'classifier' = 'autoencoder';
+  selectedPredictImageId: string | null = null;
+  selectedPredictionModelName = '';
+  predictionTab: 'dataset' | 'upload' = 'dataset';
+  uploadedFile: File | null = null;
+  uploadedFilePreview: string | null = null;
+  isDraggingOver = false;
 
   constructor(private datasetApi: DatasetApiService, private trainingHistory: TrainingHistoryService) {}
 
@@ -163,6 +177,146 @@ export class ModelsComponent implements OnInit, OnDestroy {
         this.trainingMessage = 'Training request failed. Check the backend.';
       }
     });
+  }
+
+  openPredictDialog(task: string): void {
+    this.selectedPredictTask = task.toLowerCase() === 'classifier' ? 'classifier' : 'autoencoder';
+    this.selectedPredictionModelName = task;
+    this.predictionResult = undefined;
+    this.predictionMessage = '';
+    this.showPredictDialog = true;
+    this.predictionMessage = 'Loading available images...';
+
+    if (!this.datasetImages.length) {
+      this.datasetApi.getDatasetImages().subscribe({
+        next: (images) => {
+          this.datasetImages = images;
+          if (images.length > 0) {
+            this.selectedPredictImageId = images[0].id;
+          }
+          this.predictionMessage = '';
+        },
+        error: (error) => {
+          console.error('Unable to load dataset images for prediction:', error);
+          this.predictionMessage = 'Unable to load images. Please try again later.';
+        }
+      });
+    } else {
+      this.predictionMessage = '';
+      if (!this.selectedPredictImageId && this.datasetImages.length > 0) {
+        this.selectedPredictImageId = this.datasetImages[0].id;
+      }
+    }
+  }
+
+  closePredictDialog(): void {
+    this.showPredictDialog = false;
+    this.predicting = false;
+    this.predictionMessage = '';
+    this.predictionResult = undefined;
+    this.uploadedFile = null;
+    this.uploadedFilePreview = null;
+    this.isDraggingOver = false;
+  }
+
+  runPrediction(): void {
+    if (this.predictionTab === 'dataset') {
+      if (!this.selectedPredictImageId) {
+        this.predictionMessage = 'Please choose an image to predict.';
+        return;
+      }
+      this.predicting = true;
+      this.predictionMessage = 'Sending image to backend for prediction...';
+      this.predictionResult = undefined;
+
+      this.datasetApi.predictImage({
+        image_path: this.selectedPredictImageId,
+        task: this.selectedPredictTask,
+      }).subscribe({
+        next: (result) => {
+          this.predictionResult = result;
+          this.predictionMessage = result.message ?? 'Prediction completed successfully.';
+          this.predicting = false;
+        },
+        error: (error) => {
+          console.error('Prediction failed:', error);
+          this.predictionMessage = 'Prediction failed. Check backend logs or model availability.';
+          this.predicting = false;
+        }
+      });
+    } else {
+      if (!this.uploadedFile) {
+        this.predictionMessage = 'Please upload an image to predict.';
+        return;
+      }
+      this.predicting = true;
+      this.predictionMessage = 'Sending image to backend for prediction...';
+      this.predictionResult = undefined;
+
+      this.datasetApi.predictImageFile(this.uploadedFile, this.selectedPredictTask).subscribe({
+        next: (result) => {
+          this.predictionResult = result;
+          this.predictionMessage = result.message ?? 'Prediction completed successfully.';
+          this.predicting = false;
+        },
+        error: (error) => {
+          console.error('Prediction failed:', error);
+          this.predictionMessage = 'Prediction failed. Check backend logs or model availability.';
+          this.predicting = false;
+        }
+      });
+    }
+  }
+
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.handleFileUpload(file);
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDraggingOver = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDraggingOver = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDraggingOver = false;
+
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) {
+      this.handleFileUpload(files[0]);
+    }
+  }
+
+  private handleFileUpload(file: File): void {
+    const validTypes = ['image/jpeg', 'image/png', 'image/tiff', 'application/octet-stream'];
+    if (!validTypes.includes(file.type) && !file.name.match(/\.(dcm|nii|jpg|png|tiff)$/i)) {
+      this.predictionMessage = 'Please upload a valid image file (DICOM, NIfTI, JPG, PNG, TIFF)';
+      return;
+    }
+
+    this.uploadedFile = file;
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      this.uploadedFilePreview = e.target.result;
+      this.predictionMessage = `File loaded: ${file.name}`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  getSelectedImageUrl(): string {
+    const selected = this.datasetImages.find((image) => image.id === this.selectedPredictImageId);
+    return selected?.url ?? '';
   }
 
   startStatusPolling(): void {
